@@ -1,1 +1,81 @@
-
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angel Stocks</title>
+<style>
+:root{color-scheme:light dark;--line:#8884}
+body{font:16px system-ui,sans-serif;max-width:720px;margin:auto;padding:12px}
+input,button{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:none;color:inherit}
+input{width:100%;box-sizing:border-box}
+.row{display:flex;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.row b{flex:1}.up{color:#0a8f4a}.down{color:#d33}
+#chart{height:320px;margin-top:8px}#msg{color:#d33}
+</style></head><body>
+<h2>Angel Stocks</h2>
+<input id="q" placeholder="Search NSE symbol, then press Enter">
+<div id="found"></div><p id="msg"></p><div id="list"></div>
+<h3 id="name"></h3>
+<div><button data-i="5m">5m</button> <button data-i="15m">15m</button> <button data-i="60m">1h</button> <button data-i="1d">1D</button></div>
+<div id="chart"></div>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+const $ = id => document.getElementById(id), quotes = {};
+let list = ['RELIANCE.NS','TCS.NS','INFY.NS'], current = 'RELIANCE.NS', interval = '1d';
+try { list = JSON.parse(localStorage.watch) || list; } catch {}
+const chart = LightweightCharts.createChart($('chart'), {autoSize:true,
+  layout:{background:{color:'transparent'},textColor:'#888'}, timeScale:{timeVisible:true}});
+const candles = chart.addCandlestickSeries();
+async function api(path) {
+  const r = await fetch('/api/' + path), j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+  return j;
+}
+function save() { try { localStorage.watch = JSON.stringify(list); } catch {} }
+function row(text, onclick) {
+  const d = document.createElement('div'), b = document.createElement('b');
+  d.className = 'row'; b.textContent = text; d.append(b); d.onclick = onclick; return d;
+}
+function draw() {
+  $('list').replaceChildren(...list.map(s => {
+    const d = row(s.replace('.NS',''), () => { current = s; history(); }), x = quotes[s];
+    const v = document.createElement('span'), del = document.createElement('span');
+    if (x) {
+      const pct = (x.price - x.prev) / x.prev * 100;
+      v.textContent = '₹' + x.price.toFixed(2) + '  ' + pct.toFixed(2) + '%';
+      v.className = pct < 0 ? 'down' : 'up';
+    } else v.textContent = '…';
+    del.textContent = '✕';
+    del.onclick = e => { e.stopPropagation(); list = list.filter(y => y !== s); save(); draw(); };
+    d.append(v, del); return d;
+  }));
+}
+async function refresh() {
+  if (!list.length || document.hidden) return;
+  try { for (const x of await api('quotes?s=' + list.map(encodeURIComponent))) quotes[x.s] = x; $('msg').textContent = ''; }
+  catch (e) { $('msg').textContent = e.message; }
+  draw();
+}
+async function history() {
+  const s = current, i = interval;
+  $('name').textContent = s.replace('.NS','');
+  try {
+    const data = await api(`history?s=${encodeURIComponent(s)}&i=${i}`);
+    if (s !== current || i !== interval) return;
+    candles.setData(Object.entries(data).map(([t,[open,high,low,close]]) =>
+      ({time: i === '1d' ? t : Date.parse(t) / 1000, open, high, low, close})));
+    chart.timeScale().fitContent();
+  } catch (e) { candles.setData([]); $('msg').textContent = e.message; }
+}
+$('q').onkeydown = async e => {
+  if (e.key !== 'Enter' || !$('q').value.trim()) return;
+  try {
+    const found = await api('search?q=' + encodeURIComponent($('q').value.trim()));
+    $('found').replaceChildren(...found.map(s => row('+ ' + s.replace('.NS',''), () => {
+      if (!list.includes(s) && list.length < 20) list.push(s);
+      current = s; save(); $('found').replaceChildren(); $('q').value = ''; refresh(); history();
+    })));
+    $('msg').textContent = found.length ? '' : 'No match';
+  } catch (err) { $('msg').textContent = err.message; }
+};
+document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { interval = b.dataset.i; history(); });
+draw(); refresh().then(history); setInterval(refresh, 5000);
+</script></body></html>
