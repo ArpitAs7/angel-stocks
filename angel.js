@@ -1,7 +1,7 @@
 // Angel One SmartAPI: live quotes and candles. Secrets stay in Cloudflare.
 // Everything here throws or returns nothing on failure, so worker.js can fall back to Yahoo.
 const BASE = "https://apiconnect.angelone.in/rest";
-let session, loggingIn, retryAt = 0, nextSearch = 0;
+let session, busyUntil = 0, lastError, retryAt = 0, nextSearch = 0;
 const tokens = new Map(); // "RELIANCE.NS" -> {exchange, token}
 
 export const angelReady = (env) =>
@@ -40,21 +40,25 @@ async function post(env, path, body, jwt) {
   return j.data;
 }
 
+// Workers can't await a promise started by another request, so only plain values are shared here.
 async function login(env) {
-  if (session && Date.now() < session.until) return session.jwt;
-  if (Date.now() < retryAt) throw new Error("Angel One: login paused");
-  loggingIn ||= (async () => {
-    try {
-      const d = await post(env, "/auth/angelbroking/user/v1/loginByPassword",
-        { clientcode: env.ANGEL_CLIENT_ID, password: env.ANGEL_PIN, totp: await totp(env.ANGEL_TOTP_SECRET) });
-      session = { jwt: d.jwtToken.replace(/^Bearer /, ""), until: Date.now() + 6 * 3600000 };
-      return session.jwt;
-    } catch (e) {
-      retryAt = Date.now() + 60000; // never hammer a failing login
-      throw e;
-    } finally { loggingIn = null; }
-  })();
-  return loggingIn;
+  while (true) {
+    if (session && Date.now() < session.until) return session.jwt;
+    if (Date.now() < retryAt) throw new Error(lastError);
+    if (Date.now() >= busyUntil) break;
+    await new Promise((r) => setTimeout(r, 300)); // this request's own timer
+  }
+  busyUntil = Date.now() + 8000; // expires by itself if that request is cancelled
+  try {
+    const d = await post(env, "/auth/angelbroking/user/v1/loginByPassword",
+      { clientcode: env.ANGEL_CLIENT_ID, password: env.ANGEL_PIN, totp: await totp(env.ANGEL_TOTP_SECRET) });
+    session = { jwt: d.jwtToken.replace(/^Bearer /, ""), until: Date.now() + 6 * 3600000 };
+    return session.jwt;
+  } catch (e) {
+    retryAt = Date.now() + 60000; // never hammer a failing login
+    lastError = e.message;
+    throw e;
+  } finally { busyUntil = 0; }
 }
 
 async function lookup(env, symbol) {
@@ -97,6 +101,7 @@ export async function angelQuotes(env, symbols) {
 export async function angelHistory(env, symbol, i) {
   const [interval, days] = { "1m": ["ONE_MINUTE", 7], "5m": ["FIVE_MINUTE", 30], "15m": ["FIFTEEN_MINUTE", 30],
     "30m": ["THIRTY_MINUTE", 30], "60m": ["ONE_HOUR", 180], "1d": ["ONE_DAY", 1825] }[i];
+  while (!tokens.has(symbol) && Date.now() < nextSearch) await new Promise((r) => setTimeout(r, 300));
   const t = await lookup(env, symbol);
   if (!t) throw new Error("No Angel One token");
   const ist = (ms) => new Date(ms + 19800000).toISOString().slice(0, 16).replace("T", " ");
