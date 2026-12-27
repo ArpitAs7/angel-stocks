@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=IBM+Plex+Mono:wght@400;700&family=Inter:wght@400;700&family=Source+Serif+4:wght@400;700&display=swap"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Chart Room · Live Stocks</title>
+<style>
+:root{--bg:#101419;--card:#1B232B;--line:#303A44;--fg:#E6EDF3;--up:#00C087;--down:#F04452}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px system-ui,sans-serif}
+button,input,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px;max-width:100%}
+button{cursor:pointer}button[aria-pressed=true]{border-color:var(--up);color:var(--up)}
+a{color:var(--up)}
+.row{display:flex;gap:4px;align-items:center;padding:4px 6px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;flex:none}
+#lobby{max-width:560px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;overflow-wrap:anywhere}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+main{flex:1;display:flex;min-height:0;position:relative}
+#rail{display:flex;flex-direction:column;width:44px;flex:none;overflow-y:auto;border-right:1px solid var(--line)}
+#rail button{border:0;background:none;border-radius:0;min-height:36px;padding:2px;font-size:16px;flex:none}
+#stage{flex:1;min-width:0;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+aside{width:280px;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--bg)}
+#scroll{flex:1;overflow-y:auto;padding:6px}
+#say{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-top:1px solid var(--line)}
+#say input[type=text]{flex:1;min-width:0}
+#note{position:absolute;left:50px;right:6px;top:4px;z-index:5;background:var(--card);border:1px solid var(--down);border-radius:6px;padding:6px}
+@media(max-width:700px){aside{position:absolute;right:0;top:0;bottom:0;z-index:4;width:min(300px,85%)}}
+#app>.row:first-child{flex-wrap:wrap}
+#rail,#ib{position:absolute;top:4px;bottom:4px;z-index:6;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-y:auto}
+#rail{left:4px;width:220px;bottom:auto;max-height:calc(100% - 8px)}#rail button{text-align:left;padding:6px 10px}
+#ib{left:60px;bottom:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+#pillbar,#navwrap{display:none}
+body.royal{--bg:#021041;--card:#071A5C;--line:#14307A;--fg:#DCE8FF;--up:#00C2FF;--down:#0A62FF}
+body.royal #stage{background:linear-gradient(180deg,#02103F,#041754)}
+body.royal #pillbar{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid var(--line)}
+#dots{display:flex;gap:6px}#dots i{width:10px;height:10px;border-radius:50%;background:#FF5F57}#dots i:nth-child(2){background:#FEBC2E}#dots i:nth-child(3){background:#28C840}
+#pills{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:999px;padding:2px}
+#pills button{border:0;background:none;border-radius:999px;padding:5px 8px;font-size:12px}
+#pills button[aria-pressed=true]{background:#0A62FF;color:#fff}
+#pills button:disabled{opacity:.35}
+body.royal #navwrap{display:block;padding:5px 8px;border-top:1px solid var(--line)}
+#navc{position:static;display:block;width:100%;height:44px;border:1px solid var(--line);border-radius:8px;cursor:ew-resize}
+body.picture{font-family:var(--font)}
+body.picture .row,body.picture #rail{background:var(--card)}
+body.picture #title{color:var(--accent);font-size:16px}
+body.picture button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+body.trader{font-family:Arimo,Arial,sans-serif;font-weight:700}
+body.trader :is(button,input,select){border-radius:0}
+body.trader #app>.row:first-child{background:#0080c0;border-bottom:2px solid #d4d0c8}
+body.trader #title{color:#ff0}
+body.trader #conn{color:#fff}
+body.trader .row :is(button,select){background:#d4d0c8;color:#000;border:2px solid;border-color:#fff #555 #555 #fff}
+body.trader .row button[aria-pressed=true]{background:#0080c0;color:#ff0;border-color:#555 #fff #fff #555}
+</style><link rel="stylesheet" href="themes.css"></head><body>
+<div id="lobby" hidden>
+<p><a href="/">← Back to Live Stocks</a></p><h2>Collaborative Chart Room</h2>
+<p id="lobbynote" role="alert"></p>
+<form id="create" class="card"><b>New room</b><br><input name="name" placeholder="Room name" maxlength="50" required> <input name="symbol" placeholder="NSE symbol, e.g. TCS" required> <button>Create</button></form>
+<h3>Your rooms (recent first)</h3><div id="list"></div>
+</div>
+<div id="app" hidden>
+<div class="row"><button id="leave" title="All rooms">←</button><b id="title"></b><input id="symbol" aria-label="NSE symbol" size="9"><span id="tfs"></span><span id="left"></span><button id="toolbtn">✛ Tools ▾</button><button id="indbtn" onclick="ib.hidden=!ib.hidden">ƒ Indicators ▾</button><button id="ext">⇥ Extend box</button><button id="full">⛶ Full screen</button><span id="conn" role="status"></span><button id="panelbtn">People · Chat</button></div>
+<div id="pillbar"><span id="dots"><i></i><i></i><i></i></span><div id="pills" role="group" aria-label="Range"></div></div>
+<main><nav id="rail" aria-label="Drawing tools" hidden></nav><div id="ib" hidden><label>SMA periods <input data-ind="sma" placeholder="20,50,200" size="10"></label><label>EMA periods <input data-ind="ema" placeholder="9,21" size="10"></label><label><input type="checkbox" data-ind="bb"> Bollinger Bands</label><label><input type="checkbox" data-ind="vwap"> VWAP (intraday)</label><label><input type="checkbox" data-ind="rsi"> RSI</label><label><input type="checkbox" data-ind="macd"> MACD</label><label><input type="checkbox" data-ind="zones"> Level Zones</label></div><div id="stage"><canvas id="c"></canvas></div>
+<aside id="panel"><div class="row"><button id="tabpeople">People</button><button id="tabchat">Chat</button></div><div id="scroll"></div>
+<form id="say"><input type="text" name="text" placeholder="Message" maxlength="500" autocomplete="off"><button>Send</button><label><input type="checkbox" name="atprice"> Attach cursor price</label><span id="replying"></span></form></aside>
+<div id="note" role="alert" hidden></div></main>
+<div id="navwrap"><canvas id="navc" aria-label="Range navigator: drag to scroll or resize"></canvas></div>
+<div class="row"><select id="theme" aria-label="Theme"><option value="classic">Classic theme</option><option value="royal">Royal Blue theme</option><option>Trader</option><option>E-Ink</option><option>Carbon Terminal</option><option>Nordic Slate</option><option>Rose Quartz</option><option>High Contrast</option><option>Midnight Gold</option><option>Emerald Desk</option><option>Ivory Research</option><option>Violet Pro</option><option>Neon Arcade</option><option>Blueprint</option><option>Soft Clay</option><option>Frosted Glass</option><option>Brutalist</option><option>Retro 95</option><option>Sunset Drive</option><option>Matcha</option><option>Vault</option><option>Arctic</option><option>Glass Towers</option><option>Toy Bricks</option><option>Ruby &amp; Emerald</option><option>Ivory Blocks</option><option>Notebook</option><option>Mono Grid</option><option>Signal</option></select><select id="kind" aria-label="Chart type"><option>Candles</option><option>Line</option><option>Area</option></select><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="del">🗑 Delete</button><button id="edit">Edit text</button><input type="color" id="color" value="#00c087" aria-label="Colour"><select id="width" aria-label="Width"><option value="1">Thin</option><option value="2" selected>Medium</option><option value="4">Thick</option></select><button id="names" aria-pressed="true">Names</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="snap">📷 Snapshot</button></div>
+</div>
+<script src="themes.js"></script>
+<script src="level-zones.js"></script>
+<script src="room-ind.js"></script>
+<script src="room-page.js"></script>
+<script src="room-theme.js"></script>
+</body></html>

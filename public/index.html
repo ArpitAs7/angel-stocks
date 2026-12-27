@@ -11,12 +11,14 @@ input{width:100%;box-sizing:border-box}
 #chart{height:320px;margin-top:8px}#msg{color:#d33}
 </style></head><body>
 <h2>Angel Stocks</h2>
+<p><a href="/room.html">Chart rooms</a> · Theme <select id="theme"><option value="">Default</option></select></p>
 <input id="q" placeholder="Search NSE symbol, then press Enter">
 <div id="found"></div><p id="msg"></p><div id="list"></div>
 <h3 id="name"></h3>
 <div><button data-i="5m">5m</button> <button data-i="15m">15m</button> <button data-i="60m">1h</button> <button data-i="1d">1D</button></div>
 <div id="chart"></div>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<script src="themes.js"></script>
 <script>
 const $ = id => document.getElementById(id), quotes = {};
 let list = ['RELIANCE.NS','TCS.NS','INFY.NS'], current = 'RELIANCE.NS', interval = '1d';
@@ -77,5 +79,18 @@ $('q').onkeydown = async e => {
   } catch (err) { $('msg').textContent = err.message; }
 };
 document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { interval = b.dataset.i; history(); });
+function theme(name) {
+  const t = EXTRA_THEMES[name], [bg, fg, , grid, , up, down] = t ? t.c : [];
+  document.body.style.background = bg || ''; document.body.style.color = fg || '';
+  document.documentElement.style.background = bg || '';
+  chart.applyOptions({layout:{textColor: fg || '#888'},
+    grid:{vertLines:{color: grid || '#8883'}, horzLines:{color: grid || '#8883'}}});
+  const u = up || '#26a69a', d = down || '#ef5350';
+  candles.applyOptions({upColor: t?.hollow ? bg : u, downColor: d, borderUpColor: u, borderDownColor: d, wickUpColor: u, wickDownColor: d});
+  try { localStorage.theme = name; } catch {}
+}
+for (const n of Object.keys(EXTRA_THEMES)) $('theme').add(new Option(n));
+$('theme').onchange = e => theme(e.target.value);
+try { const n = localStorage.theme; if (EXTRA_THEMES[n]) { $('theme').value = n; theme(n); } } catch {}
 draw(); refresh().then(history); setInterval(refresh, 5000);
 </script></body></html>

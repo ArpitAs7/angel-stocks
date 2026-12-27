@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Collaborate · Live Stocks</title>
+<style>
+:root{color-scheme:light dark}
+body{background:Canvas;color:CanvasText;margin:0 auto;max-width:640px;padding:10px;font:14px system-ui,sans-serif;line-height:1.4}
+input,select,textarea,button{font:inherit;padding:8px;border-radius:6px;border:1px solid #8886;margin:2px 0;max-width:100%}
+input,textarea{width:100%;box-sizing:border-box}
+button{cursor:pointer}
+section{border:1px solid #8884;border-radius:10px;padding:10px;margin:10px 0}
+.item{border-top:1px solid #8883;padding:6px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+small{opacity:.7}
+#msg{position:sticky;top:0;background:#2962ff;color:#fff;padding:8px;border-radius:6px}
+a{color:var(--accent,LinkText)}
+[data-look] body{font-family:var(--font,system-ui,sans-serif)}
+[data-look] :is(input,textarea,select){background:var(--panel,Field);color:var(--fg,FieldText)}
+</style><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Inter:wght@400;700&family=Source+Serif+4:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="themes.css"></head><body class="cp">
+<p id="back"><a href="/">← Back to charts</a></p>
+<h2>Collaborate</h2>
+<p><small>Optional. You don’t need an account to use the charts. Data is stored on this site’s server and is not end-to-end encrypted, so don’t put secrets here.</small></p>
+<p id="msg" role="alert" hidden></p>
+<div id="out" hidden>
+<section><h3>Create account</h3><form data-api="register"><input name="username" placeholder="Choose a username" required><label>Avatar <select name="avatar" class="avatars"></select></label> <button>Create</button></form></section>
+<section><h3>Already have an account?</h3><form data-api="login"><input name="username" placeholder="Username" autocomplete="username" required><input name="key" placeholder="Secret login key" autocomplete="off" required><button>Log in</button></form></section>
+</div>
+<section id="codes" hidden><h3>Save your login key</h3><p>You need it to log in on another device or after logging out. It is shown only now. Never share it: share your ID instead.</p><pre></pre><button onclick="this.parentElement.hidden=true">I saved it</button></section>
+<div id="in" hidden>
+<section><h3>Collaborative Chart Room</h3><p>Draw on the same live chart together, with chat.</p><a href="/room.html" target="_top"><button type="button">Open Chart Rooms</button></a></section>
+<section><h3>Profile</h3><div id="me"></div>
+<details><summary>Edit profile</summary><form data-api="profile"><input name="username" required><select name="avatar" class="avatars"></select> <button>Save</button></form></details>
+<details><summary>Lost your login key?</summary><p><small>Make a new one. The old key stops working and your other devices are signed out.</small></p><form data-api="key"><button>New login key</button></form></details>
+<button id="logout">Log out</button></section>
+<section><h3>Collaborators</h3><form id="search"><input name="id" placeholder="Exact ID, e.g. STK-8F29-KX41" required><button>Find</button></form><div id="found"></div><div id="people"></div></section>
+<section><h3>Workspaces</h3><form data-api="space"><input name="name" placeholder="New workspace name" maxlength="40" required><button>Create</button></form>
+<select id="ws" aria-label="Workspace"></select><div id="members"></div>
+<form id="add"><select name="type"><option value="watch">Watchlist stock</option><option value="note">Research note</option><option value="comment">Comment</option><option value="drawing">My chart drawings</option></select>
+<input name="symbol" placeholder="Symbol, e.g. TCS.NS" required><textarea name="text" placeholder="Note or comment" maxlength="1000"></textarea><button>Share</button></form>
+<div id="items"></div><h4>Activity</h4><div id="log"></div></section>
+</div>
+<script src="themes.js"></script>
+<script src="collab-page.js"></script>
+</body></html>

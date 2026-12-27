@@ -1,0 +1,71 @@
+/* Button styles for the ten looks, shared by the main site, Collaborate and the Chart Room.
+   Toolbars and menus only: drawing tools, bottom tabs and heatmap tiles stay plain. */
+
+/* Neon Arcade */
+[data-look="Neon Arcade"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#0b0221;color:#f2eeff;border:2px solid #00f0ff;border-radius:8px;box-shadow:0 0 8px #00f0ffaa}
+[data-look="Neon Arcade"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#00f0ff;color:#0b0221}
+
+/* Blueprint */
+[data-look="Blueprint"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:transparent;color:#eaf4ff;border:2px dashed #eaf4ff;border-radius:0}
+[data-look="Blueprint"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#eaf4ff;color:#0f4c81;border-style:solid}
+
+/* Soft Clay */
+[data-look="Soft Clay"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#e4e9f0;color:#3b465c;border:0;border-radius:16px;box-shadow:3px 3px 7px #b4bccb,-3px -3px 7px #fff}
+[data-look="Soft Clay"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){color:#4a58c4;box-shadow:inset 3px 3px 7px #b4bccb,inset -3px -3px 7px #fff}
+
+/* Frosted Glass */
+[data-look="Frosted Glass"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#ffffff26;color:#fff;border:1px solid #ffffff80;border-radius:999px}
+[data-look="Frosted Glass"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#fff;color:#33248a}
+
+/* Brutalist */
+[data-look="Brutalist"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#fff;color:#111;border:3px solid #111;border-radius:0;box-shadow:4px 4px 0 #111;font-weight:700}
+[data-look="Brutalist"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#ffe600;color:#111;box-shadow:1px 1px 0 #111}
+
+/* Retro 95 */
+[data-look="Retro 95"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#c3c7cb;color:#000;border:3px solid;border-color:#fff #404040 #404040 #fff;border-radius:0}
+[data-look="Retro 95"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#dadde0;color:#000;border-color:#404040 #fff #fff #404040}
+
+/* Sunset Drive */
+[data-look="Sunset Drive"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:linear-gradient(90deg,#3d1e60,#5c2a5c);color:#ffe8df;border:0;border-radius:999px}
+[data-look="Sunset Drive"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:linear-gradient(90deg,#ff5e7e,#ffb347);color:#23103a}
+
+/* Matcha */
+[data-look="Matcha"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#dde8c6;color:#2f3b22;border:0;border-radius:18px 4px}
+[data-look="Matcha"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#4f7f2e;color:#fff}
+
+/* Vault */
+[data-look="Vault"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#1c120c;color:#f1e2c0;border:3px double #c8a45c;border-radius:0}
+[data-look="Vault"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#c8a45c;color:#1c120c}
+
+/* Arctic */
+[data-look="Arctic"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:transparent;color:#12344d;border:0;border-bottom:4px solid #c5dbe8;border-radius:0}
+[data-look="Arctic"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){color:#0872b0;border-bottom-color:#0872b0;font-weight:700}
+
+/* room for glows and shadows inside scrolling toolbars */
+:is([data-look="Neon Arcade"],[data-look="Soft Clay"],[data-look="Brutalist"]) :is(.strip,.row){padding:8px;gap:10px}
+:is([data-look="Neon Arcade"],[data-look="Soft Clay"],[data-look="Brutalist"]) :is(.toolbar,.pop,header){gap:10px}
+[data-look="Frosted Glass"] body{background:linear-gradient(135deg,#233a8c,#7a2ff7) fixed}
+[data-look="Retro 95"] .help,[data-look="Retro 95"] #signals{color:#000}
+/* small fixes: green and red are hard to read straight on teal; wide fonts clip the bottom tabs */
+[data-look="Retro 95"] :is(table,#heatsum){background:#c3c7cb}
+:is([data-look="Neon Arcade"],[data-look="Blueprint"]) #nav button{min-width:0;padding-inline:0;font-size:10px}
+
+/* Notebook */
+[data-look="Notebook"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#fffdf2;color:#24304a;border:2px solid #24304a;border-radius:3px 9px 4px 8px/8px 3px 9px 4px}
+[data-look="Notebook"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#fff0a8;color:#24304a}
+
+/* Mono Grid */
+[data-look="Mono Grid"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#fff;color:#000;border:1px solid #000;border-radius:0}
+[data-look="Mono Grid"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#000;color:#fff}
+
+/* Signal */
+[data-look="Signal"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button,select,summary,input:not([type=color],[type=checkbox])){background:#242424;color:#f0f0f0;border:0;border-left:7px solid #555;border-radius:6px}
+[data-look="Signal"] :is(.strip,.row,.toolbar,header,.pop,#dbar,#cards,.cp) :is(button[aria-pressed=true],button.primary,details[open]>summary){background:#333;color:#fff;border-left-color:#00d26a}
+/* joined segments */
+[data-look="Mono Grid"] :is(.strip,.strip span){gap:0}
+[data-look="Mono Grid"] .strip :is(button,select){margin-right:-1px}
+:is([data-look="Mono Grid"],[data-look="Signal"]) #nav button{min-width:0;padding-inline:0;font-size:10px}
+:is([data-look="Mono Grid"],[data-look="Signal"],[data-look="Neon Arcade"],[data-look="Blueprint"]) #nav button{font-family:system-ui,sans-serif}
+/* dropdown lists: a solid background with the theme's text colour. Without this, see-through
+   looks show white text on the browser's white list (Windows). */
+option,optgroup{background-color:var(--card,var(--panel,Canvas));color:var(--fg,CanvasText)}
